@@ -20,13 +20,24 @@ def _build_tasks_context(tasks: list[Task], projects: dict[str, Project]) -> str
     return '\n'.join(lines)
 
 
+def _resolve_llm_config() -> tuple[str, str, str]:
+    openrouter_key = os.getenv('OPENROUTER_API_KEY', '').strip()
+    if openrouter_key:
+        model = os.getenv('OPENROUTER_BRIEFING_MODEL', os.getenv('OPENROUTER_CHAT_MODEL', 'anthropic/claude-sonnet-4'))
+        return openrouter_key, model, os.getenv('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1')
+
+    groq_key = os.getenv('GROQ_API_KEY', '').strip()
+    if groq_key:
+        model = os.getenv('GROQ_BRIEFING_MODEL', os.getenv('GROQ_CHAT_MODEL', 'llama-3.3-70b-versatile'))
+        return groq_key, model, os.getenv('GROQ_BASE_URL', 'https://api.groq.com/openai/v1')
+
+    return '', '', ''
+
+
 async def _generate_with_openrouter(user: User, tasks_context: str, briefing_type: str) -> str:
-    api_key = os.getenv('OPENROUTER_API_KEY', '')
+    api_key, model, base_url = _resolve_llm_config()
     if not api_key:
         return ''
-
-    model = os.getenv('OPENROUTER_BRIEFING_MODEL', os.getenv('OPENROUTER_CHAT_MODEL', 'anthropic/claude-sonnet-4'))
-    base_url = os.getenv('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1')
 
     if briefing_type == 'morning':
         user_prompt = (
