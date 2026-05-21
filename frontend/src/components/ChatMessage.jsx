@@ -1,20 +1,8 @@
 export default function ChatMessage({ role, content }) {
   const isUser = role === 'user'
-
   return (
-    <div style={{ display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start', marginBottom: 8 }}>
-      <div
-        style={{
-          maxWidth: isUser ? '80%' : '90%',
-          background: isUser ? '#111' : '#F5F5F5',
-          color: isUser ? '#fff' : '#111',
-          border: isUser ? '1px solid #111' : '1px solid #E0E0E0',
-          borderRadius: isUser ? '10px 10px 2px 10px' : '10px 10px 10px 2px',
-          padding: '8px 10px',
-          fontSize: 13,
-          lineHeight: 1.4,
-        }}
-      >
+    <div className={`mb-2 flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+      <div className={`max-w-[90%] rounded-[10px] border px-3 py-2 text-[13px] ${isUser ? 'rounded-br-[2px] border-[#111] bg-[#111] text-white' : 'rounded-bl-[2px] border-[#E0E0E0] bg-[#F5F5F5] text-[#111]'}`}>
         {content}
       </div>
     </div>
