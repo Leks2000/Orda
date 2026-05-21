@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Local DBs
+*.db
+test_nastavnik.db
+
+# Node
+node_modules/
+dist/
+
+# Env
+.env
+ .env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# OS
+.DS_Store
