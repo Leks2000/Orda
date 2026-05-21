@@ -19,10 +19,22 @@ const tasksByProject = {
   ],
 }
 
+const defaultReminders = {
+  mode: 'global',
+  globalHours: 3,
+  perTaskMinutes: 90,
+}
+
+const isTaskCreationRequest = (text = '') => {
+  const input = text.toLowerCase()
+  return input.includes('задач') || input.includes('добав') || input.includes('сделай') || input.includes('todo')
+}
+
 export const useUserStore = create((set) => ({
   user: { firstName: 'Кирилл' },
   projects,
   tasksByProject,
+  reminderSettings: defaultReminders,
   chatMessages: [
     { id: 'm1', role: 'assistant', content: 'Привет. У тебя 12 открытых задач и 4 проекта. После брифа осталось 2 задачи.' },
     { id: 'm2', role: 'user', content: 'что делать прямо сейчас?' },
@@ -60,6 +72,30 @@ export const useUserStore = create((set) => ({
       },
     }
   }),
+  addTaskFromChat: (projectId, text) => set((state) => {
+    if (!isTaskCreationRequest(text)) return state
+    const title = text.replace(/(добавь|добавить|задачу|задача|сделай|создай)/gi, '').trim() || 'Новая задача из чата'
+    const task = {
+      id: `t-${Date.now()}`,
+      title,
+      status: 'now',
+      priority: 'medium',
+      type: 'из чата',
+    }
+    return {
+      tasksByProject: {
+        ...state.tasksByProject,
+        [projectId]: [task, ...(state.tasksByProject[projectId] || [])],
+      },
+      chatMessages: [
+        ...state.chatMessages,
+        { id: `a-${Date.now()}`, role: 'assistant', content: `Создал задачу: «${title}». Закинуть ещё?` },
+      ],
+    }
+  }),
+  updateReminderSettings: (patch) => set((state) => ({
+    reminderSettings: { ...state.reminderSettings, ...patch },
+  })),
   pushMessage: (message) => set((state) => ({
     chatMessages: [...state.chatMessages, message],
   })),
