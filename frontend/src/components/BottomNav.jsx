@@ -9,7 +9,7 @@ const linkStyle = ({ isActive }) => ({
 
 export default function BottomNav() {
   return (
-    <nav style={{ display: 'flex', justifyContent: 'space-around', borderTop: '1px solid #111', height: 52, alignItems: 'center', background: '#fff' }}>
+    <nav style={{ display: 'flex', justifyContent: 'space-around', borderTop: '1px solid #111', height: 52, alignItems: 'center' }}>
       <NavLink to='/' style={linkStyle}>проекты</NavLink>
       <NavLink to='/chat' style={linkStyle}>чат</NavLink>
       <NavLink to='/analytics' style={linkStyle}>стата</NavLink>
