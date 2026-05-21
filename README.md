@@ -16,7 +16,6 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-alembic -c alembic.ini upgrade head
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -40,9 +39,6 @@ DATABASE_URL=sqlite+aiosqlite:///./nastavnik.db
 TELEGRAM_BOT_TOKEN=
 WEBAPP_URL=
 OPENROUTER_API_KEY=
-TELEGRAM_INITDATA_MAX_AGE_SEC=86400
-SCHEDULER_POLL_INTERVAL_SEC=3600
-
 ```
 
 ## Деплой
