@@ -23,14 +23,20 @@ export default function Projects() {
     setTaskCounts(counts)
   }
 
-  useEffect(() => { load(userId) }, [userId])
+  const totalTasks = projects.reduce((sum, p) => sum + p.total, 0)
 
-  const createProject = async () => {
-    if (!name.trim() || !userId) return
-    await api.post('/api/projects', { name }, { params: { user_id: userId } })
-    setName('')
-    load(userId)
-  }
+  return (
+    <div className='p-3'>
+      <header className='mb-3'>
+        <div className='text-[14px] font-semibold'>Nastavnik</div>
+        <h1 className='mt-2 text-[24px] font-semibold'>Привет, {user.firstName}</h1>
+        <p className='text-[13px] text-[#888]'>{projects.length} активных проекта · {totalTasks} задач</p>
+      </header>
+
+      <div className='mb-3 flex gap-2'>
+        <input className='h-10 flex-1 rounded-xl border border-[#111] px-3 text-[13px]' placeholder='Новый проект' value={name} onChange={(e) => setName(e.target.value)} />
+        <button onClick={onAdd} className='h-10 w-10 rounded-xl bg-[#111] text-white'>+</button>
+      </div>
 
   const totalOpen = useMemo(() => Object.values(taskCounts).reduce((acc, v) => acc + v, 0), [taskCounts])
 
