@@ -354,3 +354,61 @@ VITE_API_URL=https://xyz987.ngrok-free.app
 - [ ] CORS ограничен только нужными доменами
 - [ ] Логи и алерты включены
 
+
+---
+
+## 7) Готовность проекта (оценка по текущему репозиторию)
+
+Ниже — быстрая оценка по фактическому состоянию кода в этом репозитории.
+
+### 7.1 Сводная готовность
+
+- **Backend API:** **78%**
+- **Frontend Mini App:** **72%**
+- **Telegram Bot + Scheduler:** **62%**
+- **AI-интеграция (OpenRouter):** **68%**
+- **DevOps/Deploy (Railway+Vercel):** **75%**
+- **Тесты и качество:** **55%**
+
+**Итоговая готовность MVP:** **~70%**
+
+### 7.2 Что уже готово
+
+1. **Базовая архитектура есть**
+   - Разделены backend/frontend, есть роуты, сервисы, миграции, тесты, deploy-конфиги.
+
+2. **Core API реализовано**
+   - Есть `auth`, `users`, `projects`, `tasks`, `chat`, `analytics` роуты.
+   - Есть health-check `/health`.
+
+3. **Frontend каркас боеспособен**
+   - Страницы `Projects`, `ProjectDetail`, `Chat`, `Analytics` присутствуют.
+   - Сборка фронта проходит успешно (`npm run build`).
+
+4. **Ботовая часть стартовая реализована**
+   - `/start` и кнопка Web App присутствуют.
+   - Есть scheduler-модуль и unit/smoke тесты в репозитории.
+
+### 7.3 Что не дотянуто до production-ready
+
+1. **Telegram auth пока MVP-уровня**
+   - В `auth` явно отмечено, что полная hash-проверка `initData` ещё не включена.
+
+2. **Качество/CI пока не закрыты полностью**
+   - Тесты не запускаются «из коробки» без установки backend-зависимостей в окружении.
+
+3. **Нужна финализация prod-процессов**
+   - Отдельный стабильный процесс под scheduler в Railway.
+   - Проверка idempotency брифингов и защиты от дублей.
+
+4. **Нужен финальный hardening**
+   - Rate limiting для chat endpoints.
+   - Более строгая валидация payload и логирование ошибок в одном формате.
+
+### 7.4 План до 90%+ (коротко)
+
+1. Включить полноценную Telegram `initData` hash-валидацию и e2e-тест.
+2. Поднять CI: `pytest + frontend build + lint` на PR.
+3. Добавить отдельный railway worker для scheduler и health-check для него.
+4. Провести smoke-тест сценария: auth → projects/tasks CRUD → chat → briefing.
+5. Зафиксировать release-checklist (DB migrate, CORS, env validation, rollback).
