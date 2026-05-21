@@ -21,7 +21,13 @@ export default function Chat() {
     setHistory(data)
   }
 
-  useEffect(() => { load() }, [userId])
+export default function Chat() {
+  const [messages, setMessages] = useState([
+    { id: 1, role: 'assistant', content: 'Привет. У тебя 12 открытых задач и 4 проекта. Юос ближе всего к релизу.' },
+    { id: 2, role: 'user', content: 'что делать прямо сейчас?' },
+    { id: 3, role: 'assistant', content: 'Сделай «финальный монтаж объекта №17». Это разблокирует выпуск сегодня.' },
+  ])
+  const [input, setInput] = useState('')
 
   const send = async (overrideText) => {
     const text = (overrideText ?? message).trim()
