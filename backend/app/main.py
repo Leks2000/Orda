@@ -20,10 +20,8 @@ app.add_middleware(
 
 @app.on_event('startup')
 async def on_startup():
-    # Keep optional for local bootstrap; in production prefer Alembic migrations.
-    if os.getenv('AUTO_CREATE_TABLES', '0') == '1':
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
 
 
 app.include_router(auth.router)
