@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../api/client'
-import { useUserStore } from '../store/userStore'
 
 export default function Projects() {
-  const userId = useUserStore((s) => s.userId)
-  const setUserId = useUserStore((s) => s.setUserId)
+  const [userId, setUserId] = useState(localStorage.getItem('user_id') || '')
   const [projects, setProjects] = useState([])
   const [name, setName] = useState('')
 
@@ -25,14 +23,12 @@ export default function Projects() {
   }
 
   return <div style={{ padding: 12 }}>
-    <h3>Nastavnik</h3>
-    <input placeholder='user_id' value={userId} onChange={e => setUserId(e.target.value)} />
-    <div style={{ marginTop: 10, display: 'flex', gap: 8 }}>
-      <input style={{ flex: 1 }} placeholder='Название проекта' value={name} onChange={e => setName(e.target.value)} />
+    <h3>Проекты</h3>
+    <input placeholder='user_id' value={userId} onChange={e => { setUserId(e.target.value); localStorage.setItem('user_id', e.target.value) }} />
+    <div style={{ marginTop: 10 }}>
+      <input placeholder='Название проекта' value={name} onChange={e => setName(e.target.value)} />
       <button onClick={createProject}>+</button>
     </div>
-    <div style={{ marginTop: 10 }}>
-      {projects.map(p => <Link key={p.id} to={`/project/${p.id}`} style={{ display: 'block', border: '1px solid #111', borderRadius: 12, marginTop: 8, padding: 10 }}>{p.name}</Link>)}
-    </div>
+    {projects.map(p => <Link key={p.id} to={`/project/${p.id}`} style={{ display: 'block', border: '1px solid #111', marginTop: 8, padding: 8 }}>{p.name}</Link>)}
   </div>
 }
