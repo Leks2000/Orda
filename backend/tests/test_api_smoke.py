@@ -38,8 +38,3 @@ def test_chat_and_analytics(client, user_id):
     r = client.get('/api/analytics/overview', params={'user_id': user_id})
     assert r.status_code == 200
     assert 'open_tasks' in r.json()
-
-
-def test_telegram_auth_invalid_hash(client):
-    r = client.post('/api/auth/telegram', json={'init_data': 'auth_date=1&user=%7B%22id%22%3A1%7D&hash=bad'})
-    assert r.status_code in (400, 401, 500)

@@ -5,18 +5,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..database import get_db
 from ..models import Task
-from ..schemas import ReorderItem, TaskCreate, TaskOut, TaskUpdate
+from ..schemas import ReorderItem, TaskCreate, TaskUpdate
 
 router = APIRouter(tags=['tasks'])
 
 
-@router.get('/api/projects/{project_id}/tasks', response_model=list[TaskOut])
+@router.get('/api/projects/{project_id}/tasks')
 async def list_project_tasks(project_id: str, db: AsyncSession = Depends(get_db)):
     res = await db.execute(select(Task).where(Task.project_id == project_id).order_by(Task.status.asc(), Task.position.asc()))
     return res.scalars().all()
 
 
-@router.post('/api/tasks', response_model=TaskOut)
+@router.post('/api/tasks')
 async def create_task(payload: TaskCreate, db: AsyncSession = Depends(get_db)):
     task = Task(**payload.model_dump())
     db.add(task)
@@ -25,7 +25,7 @@ async def create_task(payload: TaskCreate, db: AsyncSession = Depends(get_db)):
     return task
 
 
-@router.patch('/api/tasks/{task_id}', response_model=TaskOut)
+@router.patch('/api/tasks/{task_id}')
 async def update_task(task_id: str, payload: TaskUpdate, db: AsyncSession = Depends(get_db)):
     task = await db.get(Task, task_id)
     if not task:
