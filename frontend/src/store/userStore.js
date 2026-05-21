@@ -39,6 +39,27 @@ export const useUserStore = create((set) => ({
       )),
     },
   })),
+  setTaskStatus: (projectId, taskId, status) => set((state) => ({
+    tasksByProject: {
+      ...state.tasksByProject,
+      [projectId]: (state.tasksByProject[projectId] || []).map((task) => (task.id === taskId ? { ...task, status } : task)),
+    },
+  })),
+  moveTask: (projectId, taskId, direction) => set((state) => {
+    const list = [...(state.tasksByProject[projectId] || [])]
+    const index = list.findIndex((task) => task.id === taskId)
+    if (index < 0) return state
+    const nextIndex = direction === 'up' ? index - 1 : index + 1
+    if (nextIndex < 0 || nextIndex >= list.length) return state
+    const [task] = list.splice(index, 1)
+    list.splice(nextIndex, 0, task)
+    return {
+      tasksByProject: {
+        ...state.tasksByProject,
+        [projectId]: list,
+      },
+    }
+  }),
   pushMessage: (message) => set((state) => ({
     chatMessages: [...state.chatMessages, message],
   })),

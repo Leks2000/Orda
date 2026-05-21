@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 
 const tabs = [
-  { to: '/', label: 'проекты', icon: '◻︎' },
+  { to: '/projects', label: 'проекты', icon: '◻︎' },
   { to: '/chat', label: 'чат', icon: '💬' },
   { to: '/analytics', label: 'стата', icon: '▥' },
 ]
