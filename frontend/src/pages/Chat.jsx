@@ -1,7 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import api from '../api/client'
 import ChatMessage from '../components/ChatMessage'
+import { useUserStore } from '../store/userStore'
 
-const quickActions = ['что делать прямо сейчас?', 'почему я застрял?', 'разбей задачу на шаги', 'что блокирует прогресс?']
+const QUICK_ACTIONS = [
+  'что делать прямо сейчас?',
+  'почему я застрял?',
+  'разбей задачу на шаги',
+  'что блокирует прогресс?',
+]
+
+export default function Chat() {
+  const userId = useUserStore((s) => s.userId)
+  const [history, setHistory] = useState([])
+  const [message, setMessage] = useState('')
+
+  const load = async () => {
+    if (!userId) return
+    const { data } = await api.get('/api/chat/history', { params: { user_id: userId } })
+    setHistory(data)
+  }
 
 export default function Chat() {
   const [messages, setMessages] = useState([
@@ -11,32 +29,41 @@ export default function Chat() {
   ])
   const [input, setInput] = useState('')
 
-  const send = (text) => {
-    const message = text ?? input
-    if (!message.trim()) return
-    setMessages((prev) => [...prev, { id: Date.now(), role: 'user', content: message }])
-    setInput('')
+  const send = async (overrideText) => {
+    const text = (overrideText ?? message).trim()
+    if (!text || !userId) return
+    await api.post('/api/chat/message', { user_id: userId, message: text })
+    setMessage('')
+    await load()
   }
 
   return (
-    <div className='flex h-full flex-col p-3'>
-      <div className='mb-2 flex items-center justify-between'>
-        <h2 className='text-[14px] font-semibold'>Наставник</h2>
-        <span className='text-[11px] text-[#888]'>знает контекст</span>
+    <div style={{ padding: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
+        <h3 style={{ margin: 0, fontSize: 14 }}>Наставник</h3>
+        <span style={{ fontSize: 11, color: '#888' }}>знает контекст</span>
       </div>
-      <div className='flex-1 overflow-y-auto'>
-        {messages.map((m) => <ChatMessage key={m.id} role={m.role} content={m.content} />)}
+
+      <div style={{ minHeight: 280, maxHeight: 420, overflowY: 'auto', border: '1px solid #E0E0E0', borderRadius: 10, padding: 10 }}>
+        {history.map((m) => <ChatMessage key={m.id} role={m.role} content={m.content} />)}
       </div>
-      <div className='mb-2 flex gap-2 overflow-x-auto py-1'>
-        {quickActions.map((q) => (
-          <button key={q} onClick={() => send(q)} className='whitespace-nowrap rounded-full border border-[#111] px-3 py-1 text-[12px]'>
-            {q}
+
+      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', marginTop: 10, paddingBottom: 4 }}>
+        {QUICK_ACTIONS.map((text) => (
+          <button key={text} onClick={() => send(text)} style={{ whiteSpace: 'nowrap', border: '1px solid #111', borderRadius: 20, padding: '4px 10px', background: '#fff', fontSize: 11 }}>
+            {text}
           </button>
         ))}
       </div>
-      <div className='flex items-center rounded-[24px] border border-[#111] px-2'>
-        <input className='h-10 flex-1 text-[13px] outline-none' value={input} onChange={(e) => setInput(e.target.value)} placeholder='спросить наставника...' />
-        <button onClick={() => send()} className='h-[26px] w-[26px] rounded-full bg-[#111] text-white'>↑</button>
+
+      <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+        <input
+          style={{ flex: 1, border: '1px solid #111', borderRadius: 24, padding: '8px 12px', fontSize: 13 }}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder='спросить наставника...'
+        />
+        <button onClick={() => send()} style={{ width: 34, height: 34, borderRadius: 17, background: '#111', color: '#fff', border: '1px solid #111' }}>↑</button>
       </div>
     </div>
   )
