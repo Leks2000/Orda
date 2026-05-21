@@ -15,10 +15,11 @@ export default function Chat() {
   const [history, setHistory] = useState([])
   const [message, setMessage] = useState('')
 
-  const load = async () => {
-    if (!userId) return
-    const { data } = await api.get('/api/chat/history', { params: { user_id: userId } })
-    setHistory(data)
+  const send = (text) => {
+    const message = text ?? input
+    if (!message.trim()) return
+    setMessages((prev) => [...prev, { id: Date.now(), role: 'user', content: message }])
+    setInput('')
   }
 
 export default function Chat() {
