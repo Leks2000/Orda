@@ -1,32 +1,39 @@
-import { DndContext, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
-import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable'
+import api from '../api/client'
 import TaskItem from '../components/TaskItem'
 import { useUserStore } from '../store/userStore'
 
-const sections = [
-  { key: 'now', label: 'СЕЙЧАС' },
-  { key: 'in_progress', label: 'В РАБОТЕ' },
-  { key: 'later', label: 'НА ПОТОМ' },
-  { key: 'done', label: 'ВЫПОЛНЕНО' },
-]
+const SECTIONS = ['todo', 'in_progress', 'done']
 
 export default function ProjectDetail() {
   const { id } = useParams()
-  const tasks = useUserStore((s) => s.tasksByProject[id] || [])
-  const setTasks = useUserStore((s) => s.setTasks)
-  const [value, setValue] = useState('')
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
+  const userId = useUserStore((s) => s.userId)
+  const [tasks, setTasks] = useState([])
+  const [title, setTitle] = useState('')
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
+
+  const load = async () => {
+    const { data } = await api.get(`/api/projects/${id}/tasks`)
+    setTasks(data)
+  }
 
   const grouped = useMemo(() => sections.map((s) => ({ ...s, items: tasks.filter((t) => t.status === s.key) })), [tasks])
 
-  const onDragEnd = (event) => {
-    const { active, over } = event
-    if (!over || active.id === over.id) return
-    const oldIndex = tasks.findIndex((t) => t.id === active.id)
-    const newIndex = tasks.findIndex((t) => t.id === over.id)
-    setTasks(id, arrayMove(tasks, oldIndex, newIndex))
+  const bySection = useMemo(() => {
+    return SECTIONS.reduce((acc, status) => {
+      acc[status] = tasks.filter((t) => t.status === status).sort((a, b) => a.position - b.position)
+      return acc
+    }, {})
+  }, [tasks])
+
+  const createTask = async () => {
+    if (!title.trim() || !userId) return
+    await api.post('/api/tasks', { title, project_id: id, user_id: userId, status: 'todo', position: bySection.todo.length })
+    setTitle('')
+    load()
   }
 
   const updateStatus = (taskId, status) => setTasks(id, tasks.map((t) => (t.id === taskId ? { ...t, status } : t)))
@@ -37,26 +44,46 @@ export default function ProjectDetail() {
     setValue('')
   }
 
-  return (
-    <div className='p-3'>
-      <div className='mb-3 flex gap-2'>
-        <input className='h-10 flex-1 rounded-xl border border-[#111] px-3 text-[13px]' value={value} onChange={(e) => setValue(e.target.value)} placeholder='Добавить задачу' />
-        <button onClick={addTask} className='h-10 rounded-xl bg-[#111] px-3 text-[13px] text-white'>Добавить</button>
-      </div>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-        {grouped.map((section) => (
-          <section key={section.key} className='mb-3'>
-            <h3 className='mb-2 border-b border-[#E0E0E0] pb-1 text-[14px] font-semibold'>{section.label}</h3>
-            <SortableContext items={section.items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
-              <div className='space-y-2'>
-                {section.items.map((task) => (
-                  <TaskItem key={task.id} task={task} onStatus={updateStatus} />
-                ))}
-              </div>
-            </SortableContext>
-          </section>
-        ))}
-      </DndContext>
+  const persistOrder = async (next) => {
+    const payload = []
+    SECTIONS.forEach((status) => {
+      next.filter((t) => t.status === status).forEach((t, idx) => payload.push({ id: t.id, status, position: idx }))
+    })
+    await api.patch('/api/tasks/reorder', payload)
+  }
+
+  const onDragEnd = async ({ active, over }) => {
+    if (!over || active.id === over.id) return
+    const oldIndex = tasks.findIndex((t) => t.id === active.id)
+    const overTask = tasks.find((t) => t.id === over.id)
+    const newIndex = tasks.findIndex((t) => t.id === over.id)
+    const movingTask = tasks[oldIndex]
+
+    let next = arrayMove(tasks, oldIndex, newIndex)
+    if (overTask && movingTask && movingTask.status !== overTask.status) {
+      next = next.map((t) => (t.id === movingTask.id ? { ...t, status: overTask.status } : t))
+    }
+    setTasks(next)
+    await persistOrder(next)
+    await load()
+  }
+
+  return <div style={{ padding: 12 }}>
+    <h3>Задачи проекта</h3>
+    <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+      <input style={{ flex: 1 }} placeholder='Новая задача' value={title} onChange={(e) => setTitle(e.target.value)} />
+      <button onClick={createTask}>Добавить</button>
     </div>
-  )
+
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      {SECTIONS.map((status) => (
+        <div key={status} style={{ marginBottom: 14 }}>
+          <h4 style={{ textTransform: 'uppercase', fontSize: 12 }}>{status}</h4>
+          <SortableContext items={bySection[status].map((t) => t.id)} strategy={verticalListSortingStrategy}>
+            {bySection[status].map((t) => <TaskItem key={t.id} task={t} onStatus={setStatus} />)}
+          </SortableContext>
+        </div>
+      ))}
+    </DndContext>
+  </div>
 }
