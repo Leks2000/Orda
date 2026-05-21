@@ -20,7 +20,7 @@ export default function ProjectDetail() {
     setTasks(data)
   }
 
-  useEffect(() => { load() }, [id])
+  const grouped = useMemo(() => sections.map((s) => ({ ...s, items: tasks.filter((t) => t.status === s.key) })), [tasks])
 
   const bySection = useMemo(() => {
     return SECTIONS.reduce((acc, status) => {
@@ -36,9 +36,12 @@ export default function ProjectDetail() {
     load()
   }
 
-  const setStatus = async (taskId, status) => {
-    await api.patch(`/api/tasks/${taskId}`, { status })
-    load()
+  const updateStatus = (taskId, status) => setTasks(id, tasks.map((t) => (t.id === taskId ? { ...t, status } : t)))
+
+  const addTask = () => {
+    if (!value.trim()) return
+    setTasks(id, [{ id: `t-${Date.now()}`, title: value, status: 'now', priority: 'medium', type: 'код' }, ...tasks])
+    setValue('')
   }
 
   const persistOrder = async (next) => {
