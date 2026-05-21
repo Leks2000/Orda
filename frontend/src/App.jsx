@@ -10,7 +10,8 @@ export default function App() {
   return (
     <div style={{ maxWidth: 390, margin: '0 auto', minHeight: '100vh', background: '#FFFFFF', fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif', color: '#111111' }}>
       <Routes>
-        <Route path='/' element={<Projects />} />
+        <Route path='/' element={<Chat />} />
+        <Route path='/projects' element={<Projects />} />
         <Route path='/project/:id' element={<ProjectDetail />} />
         <Route path='/chat' element={<Chat />} />
         <Route path='/analytics' element={<Analytics />} />
