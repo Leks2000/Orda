@@ -1,63 +1,36 @@
-import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import api from '../api/client'
 import { useUserStore } from '../store/userStore'
 
 export default function Projects() {
-  const userId = useUserStore((s) => s.userId)
-  const setUserId = useUserStore((s) => s.setUserId)
-  const [projects, setProjects] = useState([])
-  const [name, setName] = useState('')
-  const [taskCounts, setTaskCounts] = useState({})
+  const projects = useUserStore((s) => s.projects)
+  const name = useUserStore((s) => s.user.firstName)
+  const tasksByProject = useUserStore((s) => s.tasksByProject)
 
-  const load = async (id) => {
-    if (!id) return
-    const { data } = await api.get('/api/projects', { params: { user_id: id } })
-    setProjects(data)
-
-    const counts = {}
-    await Promise.all(data.map(async (p) => {
-      const tasks = await api.get(`/api/projects/${p.id}/tasks`)
-      counts[p.id] = tasks.data.filter((t) => t.status !== 'done').length
-    }))
-    setTaskCounts(counts)
-  }
-
-  useEffect(() => { load(userId) }, [userId])
-
-  const createProject = async () => {
-    if (!name.trim() || !userId) return
-    await api.post('/api/projects', { name, user_id: userId })
-    setName('')
-    load(userId)
-  }
-
-  const totalOpen = useMemo(() => Object.values(taskCounts).reduce((acc, v) => acc + v, 0), [taskCounts])
+  const openCount = Object.values(tasksByProject).flat().filter((t) => t.status !== 'done').length
 
   return (
-    <div style={{ padding: 12 }}>
-      <h3 style={{ margin: 0 }}>Nastavnik</h3>
-      <p style={{ color: '#888', fontSize: 12 }}>Привет. {projects.length} проекта · {totalOpen} задач</p>
+    <div style={{ padding: 14, paddingBottom: 84 }}>
+      <div style={{ fontSize: 14, fontWeight: 700 }}>Nastavnik</div>
+      <div style={{ fontSize: 32, lineHeight: 1, marginTop: 14, marginBottom: 8, fontWeight: 700, color: '#111111' }}>Привет, {name}</div>
+      <div style={{ color: '#888888', fontSize: 12 }}>{projects.length} активных проекта · {openCount} задач</div>
 
-      <input style={{ width: '100%', marginBottom: 8 }} placeholder='user_id' value={userId} onChange={e => setUserId(e.target.value)} />
-
-      <div style={{ marginTop: 4, display: 'flex', gap: 8 }}>
-        <input style={{ flex: 1 }} placeholder='Название проекта' value={name} onChange={(e) => setName(e.target.value)} />
-        <button onClick={createProject}>+</button>
-      </div>
-
-      <div style={{ marginTop: 10 }}>
-        {projects.map((p) => (
-          <Link key={p.id} to={`/project/${p.id}`} style={{ display: 'block', border: '1px solid #111', borderRadius: 12, marginTop: 8, padding: '10px 12px', color: '#111', textDecoration: 'none' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <strong>{p.name}</strong>
-              <span style={{ fontSize: 11, color: '#888' }}>{taskCounts[p.id] || 0} задач</span>
-            </div>
-            <div style={{ height: 3, background: '#E8E8E8', borderRadius: 2 }}>
-              <div style={{ width: '45%', height: 3, background: '#111', borderRadius: 2 }} />
-            </div>
-          </Link>
-        ))}
+      <div style={{ marginTop: 12 }}>
+        {projects.map((project) => {
+          const done = project.done
+          const total = project.total || 1
+          const progress = Math.round((done / total) * 100)
+          return (
+            <Link key={project.id} to={`/project/${project.id}`} style={{ display: 'block', background: '#fff', border: '1px solid #E0E0E0', borderRadius: 16, marginBottom: 10, padding: 12, textDecoration: 'none' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <span style={{ color: '#111111', fontWeight: 700 }}>{project.name}</span>
+                <span style={{ border: '1px solid #111111', borderRadius: 20, padding: '3px 10px', fontSize: 11, color: '#888888' }}>{project.total - project.done} задачи</span>
+              </div>
+              <div style={{ height: 3, borderRadius: 3, background: '#E0E0E0' }}>
+                <div style={{ height: 3, borderRadius: 3, width: `${Math.max(6, progress)}%`, background: '#111111' }} />
+              </div>
+            </Link>
+          )
+        })}
       </div>
     </div>
   )

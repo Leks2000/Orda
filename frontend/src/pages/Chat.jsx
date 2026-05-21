@@ -1,63 +1,44 @@
-import { useEffect, useState } from 'react'
-import api from '../api/client'
-import ChatMessage from '../components/ChatMessage'
+import { useState } from 'react'
 import { useUserStore } from '../store/userStore'
 
-const QUICK_ACTIONS = [
-  'что делать прямо сейчас?',
-  'почему я застрял?',
-  'разбей задачу на шаги',
-  'что блокирует прогресс?',
-]
+const QUICK_ACTIONS = ['что делать прямо сейчас?', 'разбей на шаги', 'что блокирует прогресс?', 'с чего начать?']
 
 export default function Chat() {
-  const userId = useUserStore((s) => s.userId)
-  const [history, setHistory] = useState([])
+  const history = useUserStore((s) => s.chatMessages)
+  const pushMessage = useUserStore((s) => s.pushMessage)
   const [message, setMessage] = useState('')
 
-  const load = async () => {
-    if (!userId) return
-    const { data } = await api.get('/api/chat/history', { params: { user_id: userId } })
-    setHistory(data)
-  }
-
-  useEffect(() => { load() }, [userId])
-
-  const send = async (overrideText) => {
-    const text = (overrideText ?? message).trim()
-    if (!text || !userId) return
-    await api.post('/api/chat/message', { user_id: userId, message: text })
+  const send = (override) => {
+    const text = (override || message).trim()
+    if (!text) return
+    pushMessage({ id: `u-${Date.now()}`, role: 'user', content: text })
     setMessage('')
-    await load()
   }
 
   return (
-    <div style={{ padding: 12 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-        <h3 style={{ margin: 0, fontSize: 14 }}>Наставник</h3>
-        <span style={{ fontSize: 11, color: '#888' }}>знает контекст</span>
+    <div style={{ padding: 14, paddingBottom: 84 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ fontSize: 14, fontWeight: 700 }}>Наставник</div>
+        <div style={{ color: '#888888', fontSize: 11 }}>знает контекст</div>
       </div>
 
-      <div style={{ minHeight: 280, maxHeight: 420, overflowY: 'auto', border: '1px solid #E0E0E0', borderRadius: 10, padding: 10 }}>
-        {history.map((m) => <ChatMessage key={m.id} role={m.role} content={m.content} />)}
-      </div>
-
-      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', marginTop: 10, paddingBottom: 4 }}>
-        {QUICK_ACTIONS.map((text) => (
-          <button key={text} onClick={() => send(text)} style={{ whiteSpace: 'nowrap', border: '1px solid #111', borderRadius: 20, padding: '4px 10px', background: '#fff', fontSize: 11 }}>
-            {text}
-          </button>
+      <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {history.map((m) => (
+          <div key={m.id} style={{ maxWidth: '82%', alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', background: m.role === 'user' ? '#111111' : '#F5F5F5', color: m.role === 'user' ? '#fff' : '#111111', borderRadius: 14, padding: '12px 14px', fontSize: 14, border: m.role === 'assistant' ? '1px solid #E0E0E0' : 'none' }}>
+            {m.content}
+          </div>
         ))}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-        <input
-          style={{ flex: 1, border: '1px solid #111', borderRadius: 24, padding: '8px 12px', fontSize: 13 }}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder='спросить наставника...'
-        />
-        <button onClick={() => send()} style={{ width: 34, height: 34, borderRadius: 17, background: '#111', color: '#fff', border: '1px solid #111' }}>↑</button>
+      <div style={{ marginTop: 12, display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+        {QUICK_ACTIONS.map((q) => (
+          <button key={q} onClick={() => send(q)} style={{ whiteSpace: 'nowrap', background: '#111111', color: '#fff', border: 'none', borderRadius: 20, fontSize: 11, padding: '7px 12px' }}>{q}</button>
+        ))}
+      </div>
+
+      <div style={{ marginTop: 10, display: 'flex', gap: 8 }}>
+        <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder='спросить наставника...' style={{ width: '100%', border: '1px solid #111111', borderRadius: 24, padding: '10px 14px', fontSize: 14 }} />
+        <button onClick={() => send()} style={{ width: 36, height: 36, borderRadius: 18, border: 'none', background: '#111111', color: '#fff', fontWeight: 700 }}>↑</button>
       </div>
     </div>
   )
