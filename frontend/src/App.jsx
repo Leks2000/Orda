@@ -4,6 +4,8 @@ import Projects from './pages/Projects'
 import ProjectDetail from './pages/ProjectDetail'
 import Chat from './pages/Chat'
 import Analytics from './pages/Analytics'
+import Briefing from './pages/Briefing'
+import Settings from './pages/Settings'
 import BottomNav from './components/BottomNav'
 import NotificationsSettings from './pages/NotificationsSettings'
 
