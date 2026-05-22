@@ -15,7 +15,6 @@ export default function Chat() {
   const projects = useUserStore((s) => s.projects)
   const tasksByProject = useUserStore((s) => s.tasksByProject)
   const pushMessage = useUserStore((s) => s.pushMessage)
-  const askMentor = useUserStore((s) => s.askMentor)
   const addTaskFromChat = useUserStore((s) => s.addTaskFromChat)
   const setTaskStatus = useUserStore((s) => s.setTaskStatus)
   const moveTask = useUserStore((s) => s.moveTask)
@@ -33,13 +32,12 @@ export default function Chat() {
     if (activeProjectId) addTaskFromChat(activeProjectId, text)
     setMessage('')
 
-    askMentor(text)
-      .then((reply) => {
-        if (reply) pushMessage({ id: `a-${Date.now()}`, role: 'assistant', content: reply })
-      })
-      .catch(() => {
-        pushMessage({ id: `a-${Date.now()}`, role: 'assistant', content: 'LLM сейчас недоступна. Проверь GROQ_API_KEY и VITE_API_URL.' })
-      })
+    try {
+      const reply = await askMentor(text)
+      if (reply) pushMessage({ id: `a-${Date.now()}`, role: 'assistant', content: reply })
+    } catch (_) {
+      pushMessage({ id: `a-${Date.now()}`, role: 'assistant', content: 'LLM сейчас недоступна. Проверь GROQ_API_KEY и VITE_API_URL.' })
+    }
   }
 
   return (
