@@ -15,12 +15,18 @@ export default function Chat() {
   const projects = useUserStore((s) => s.projects)
   const tasksByProject = useUserStore((s) => s.tasksByProject)
   const pushMessage = useUserStore((s) => s.pushMessage)
+  const askMentor = useUserStore((s) => s.askMentor)
   const addTaskFromChat = useUserStore((s) => s.addTaskFromChat)
   const setTaskStatus = useUserStore((s) => s.setTaskStatus)
   const moveTask = useUserStore((s) => s.moveTask)
   const [message, setMessage] = useState('')
 
   const activeProjectId = projects[0]?.id
+  const chatTasks = useMemo(() => {
+    if (!activeProjectId) return []
+    return tasksByProject[activeProjectId] || []
+  }, [activeProjectId, tasksByProject])
+
   const chatTasks = useMemo(() => (activeProjectId ? tasksByProject[activeProjectId] || [] : []), [activeProjectId, tasksByProject])
   const openTasksCount = chatTasks.filter((task) => task.status !== 'done').length
   const doneTasksCount = chatTasks.filter((task) => task.status === 'done').length
@@ -28,7 +34,24 @@ export default function Chat() {
   const send = (override) => {
     const text = (override || message).trim()
     if (!text) return
+
     pushMessage({ id: `u-${Date.now()}`, role: 'user', content: text })
+    if (activeProjectId) {
+      addTaskFromChat(activeProjectId, text)
+    }
+    setMessage('')
+
+    askMentor(text)
+      .then((reply) => {
+        if (reply) pushMessage({ id: `a-${Date.now()}`, role: 'assistant', content: reply })
+      })
+      .catch(() => {
+        pushMessage({
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          content: 'LLM сейчас недоступна. Проверь GROQ_API_KEY и VITE_API_URL.',
+        })
+      })
     if (activeProjectId) addTaskFromChat(activeProjectId, text)
     setMessage('')
 
@@ -67,7 +90,8 @@ export default function Chat() {
               onClick={() => setTaskStatus(activeProjectId, task.id, task.status === 'done' ? 'in_progress' : 'done')}
               className='task-toggle-btn'
             >
-              {task.status === 'done' ? '✅ ' : '⬜ '}{task.title}
+              {task.status === 'done' ? '✅ ' : '⬜ '}
+              {task.title}
             </button>
             <button onClick={() => moveTask(activeProjectId, task.id, 'up')} className='icon-btn'>↑</button>
             <button onClick={() => moveTask(activeProjectId, task.id, 'down')} className='icon-btn'>↓</button>
@@ -77,11 +101,20 @@ export default function Chat() {
 
       <div className='quick-row'>
         {QUICK_ACTIONS.map((q) => (
+          <button key={q} onClick={() => send(q)} className='quick-btn btn-outline'>
+            {q}
+          </button>
           <button key={q} onClick={() => send(q)} className='quick-btn btn-outline'>{q}</button>
         ))}
       </div>
 
       <div className='input-row'>
+        <input
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder='например: создай задачу написать ТЗ'
+          className='chat-input'
+        />
         <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder='например: создай задачу написать ТЗ' className='chat-input' />
         <button onClick={() => send()} className='send-btn btn-outline'>↑</button>
       </div>
