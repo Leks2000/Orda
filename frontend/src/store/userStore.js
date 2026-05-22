@@ -1,5 +1,9 @@
 import { create } from 'zustand'
-import api from '../api/client'
+
+const isTaskCreationRequest = (text = '') => {
+  const input = text.toLowerCase()
+  return input.includes('задач') || input.includes('добав') || input.includes('сделай') || input.includes('todo')
+}
 
 export const useUserStore = create((set, get) => ({
   userId: null,
@@ -9,6 +13,7 @@ export const useUserStore = create((set, get) => ({
   chatMessages: [],
   analytics: null,
   notifications: { mode: 'global', interval: 3, byProject: {} },
+  reminderSettings: { mode: 'global', globalHours: 3, perTaskMinutes: 90 },
   loading: { projects: false, chat: false, analytics: false },
   toast: null,
 
@@ -20,49 +25,36 @@ export const useUserStore = create((set, get) => ({
     if (!u?.id) return
     set({ userId: String(u.id), firstName: u.first_name || 'друг' })
   },
+
   showToast: (text) => {
     set({ toast: text })
     setTimeout(() => set({ toast: null }), 2200)
   },
 
-const defaultReminders = {
-  mode: 'global',
-  globalHours: 3,
-  perTaskMinutes: 90,
-}
+  pushMessage: (message) => set((state) => ({
+    chatMessages: [...state.chatMessages, message],
+  })),
 
-const isTaskCreationRequest = (text = '') => {
-  const input = text.toLowerCase()
-  return input.includes('задач') || input.includes('добав') || input.includes('сделай') || input.includes('todo')
-}
-
-export const useUserStore = create((set) => ({
-  user: { firstName: 'Кирилл' },
-  projects,
-  tasksByProject,
-  reminderSettings: defaultReminders,
-  chatMessages: [
-    { id: 'm1', role: 'assistant', content: 'Привет. У тебя 12 открытых задач и 4 проекта. После брифа осталось 2 задачи.' },
-    { id: 'm2', role: 'user', content: 'что делать прямо сейчас?' },
-    { id: 'm3', role: 'assistant', content: 'Финальный монтаж: дедлайн сегодня. Начни с блока в 40 минут.' },
-    { id: 'm4', role: 'user', content: 'разбей на шаги' },
-  ],
   toggleTaskDone: (projectId, taskId) => set((state) => ({
     tasksByProject: {
       ...state.tasksByProject,
-      [projectId]: (state.tasksByProject[projectId] || []).map((task) => (
+      [projectId]: (state.tasksByProject[projectId] || []).map((task) =>
         task.id === taskId
           ? { ...task, status: task.status === 'done' ? 'in_progress' : 'done' }
           : task
-      )),
+      ),
     },
   })),
+
   setTaskStatus: (projectId, taskId, status) => set((state) => ({
     tasksByProject: {
       ...state.tasksByProject,
-      [projectId]: (state.tasksByProject[projectId] || []).map((task) => (task.id === taskId ? { ...task, status } : task)),
+      [projectId]: (state.tasksByProject[projectId] || []).map((task) =>
+        task.id === taskId ? { ...task, status } : task
+      ),
     },
   })),
+
   moveTask: (projectId, taskId, direction) => set((state) => {
     const list = [...(state.tasksByProject[projectId] || [])]
     const index = list.findIndex((task) => task.id === taskId)
@@ -71,23 +63,13 @@ export const useUserStore = create((set) => ({
     if (nextIndex < 0 || nextIndex >= list.length) return state
     const [task] = list.splice(index, 1)
     list.splice(nextIndex, 0, task)
-    return {
-      tasksByProject: {
-        ...state.tasksByProject,
-        [projectId]: list,
-      },
-    }
+    return { tasksByProject: { ...state.tasksByProject, [projectId]: list } }
   }),
+
   addTaskFromChat: (projectId, text) => set((state) => {
     if (!isTaskCreationRequest(text)) return state
     const title = text.replace(/(добавь|добавить|задачу|задача|сделай|создай)/gi, '').trim() || 'Новая задача из чата'
-    const task = {
-      id: `t-${Date.now()}`,
-      title,
-      status: 'now',
-      priority: 'medium',
-      type: 'из чата',
-    }
+    const task = { id: `t-${Date.now()}`, title, status: 'now', priority: 'medium', type: 'из чата' }
     return {
       tasksByProject: {
         ...state.tasksByProject,
@@ -99,10 +81,8 @@ export const useUserStore = create((set) => ({
       ],
     }
   }),
+
   updateReminderSettings: (patch) => set((state) => ({
     reminderSettings: { ...state.reminderSettings, ...patch },
-  })),
-  pushMessage: (message) => set((state) => ({
-    chatMessages: [...state.chatMessages, message],
   })),
 }))
