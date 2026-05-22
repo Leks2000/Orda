@@ -1,6 +1,5 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useUserStore } from '../store/userStore'
-import {useState, useMemo } from 'react'
 
 const QUICK_ACTIONS = ['что делать прямо сейчас?', 'разбей на шаги', 'что блокирует прогресс?', 'с чего начать?']
 const buttonStyle = { whiteSpace: 'nowrap', background: '#fff', color: '#111', border: '1px solid #111', borderRadius: 20, fontSize: 11, padding: '7px 12px', cursor: 'pointer' }
