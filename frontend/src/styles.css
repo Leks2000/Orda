@@ -1,5 +1,63 @@
-:root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+:root { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
 * { box-sizing: border-box; }
-body { margin: 0; background: #fff; color: #111111; }
+body { margin: 0; background: linear-gradient(180deg, #f7f8ff 0%, #ffffff 35%); color: #111111; }
 a { color: inherit; text-decoration: none; }
 button, input { font-family: inherit; }
+
+.page-shell { padding: 14px; padding-bottom: 84px; }
+.title { font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+.subtle { color: #6f7485; font-size: 12px; }
+.header-row { display: flex; justify-content: space-between; align-items: center; }
+
+.card { margin-top: 12px; border: 1px solid #e8eaf2; border-radius: 14px; padding: 12px; background: #fff; box-shadow: 0 4px 18px rgba(30, 49, 110, 0.06); }
+.card-title { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+
+.coach-banner { margin-top: 10px; background: #111; color: #fff; padding: 10px 12px; border-radius: 12px; font-size: 13px; }
+.chat-list { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.bubble { max-width: 82%; border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+.bubble.user { align-self: flex-end; background: #111111; color: #fff; }
+.bubble.assistant { align-self: flex-start; background: #f5f6fa; border: 1px solid #e0e3ef; }
+.empty-chat { color: #6f7485; font-size: 13px; }
+
+.chat-task-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.task-toggle-btn { text-align: left; border: 1px solid #e0e3ef; background: #fff; border-radius: 10px; padding: 8px 10px; }
+.icon-btn { border: 1px solid #e0e3ef; background: #fff; border-radius: 8px; width: 30px; height: 30px; }
+
+.quick-row { margin-top: 12px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.quick-btn { white-space: nowrap; background: #111111; color: #fff; border: none; border-radius: 20px; font-size: 11px; padding: 7px 12px; }
+.input-row { margin-top: 10px; display: flex; gap: 8px; }
+.chat-input { width: 100%; border: 1px solid #111111; border-radius: 24px; padding: 10px 14px; font-size: 14px; }
+.send-btn { width: 36px; height: 36px; border-radius: 18px; border: none; background: #111111; color: #fff; font-weight: 700; }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.stat-card { border: 1px solid #e0e3ef; background: #fff; border-radius: 12px; padding: 10px; }
+.stat-num { font-size: 24px; font-weight: 800; }
+.notif-grid { display: flex; gap: 8px; margin-bottom: 8px; }
+.pill { border: 1px solid #d9def1; background: #fff; border-radius: 999px; padding: 5px 10px; font-size: 12px; }
+.pill.active { background: #111; color: #fff; border-color: #111; }
+.inline-input { width: 62px; border: 1px solid #d9def1; border-radius: 8px; margin: 0 4px; padding: 4px 6px; }
+
+.section-block { border-top: 1px solid #e6e8f1; padding-top: 10px; margin-bottom: 10px; }
+.section-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+.badge { background: #111111; color: #fff; border-radius: 20px; font-size: 11px; padding: 2px 8px; display: inline-block; margin-bottom: 8px; }
+.task-card { border: 1px solid #e0e3ef; border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; background: #fff; }
+.check-btn { width: 18px; height: 18px; border-radius: 6px; border: 1px solid #111; background: #fff; }
+.check-btn.done { background: #111; }
+.type-badge { margin-top: 6px; display: inline-block; border: 1px solid #e0e3ef; border-radius: 20px; font-size: 11px; color: #6f7485; padding: 2px 8px; }
+.strike { text-decoration: line-through; }
+.brand { font-size: 13px; color: #6f7485; font-weight: 600; margin-bottom: 4px; }
+.hero { font-size: 28px; font-weight: 800; margin-bottom: 2px; }
+.empty { color: #6f7485; font-size: 14px; margin: 24px 0; }
+.row { display: flex; justify-content: space-between; align-items: center; }
+.project-card { display: block; margin-bottom: 10px; }
+.progress { height: 3px; background: #e0e3ef; border-radius: 2px; margin-top: 8px; }
+.progress div { height: 3px; background: #111; border-radius: 2px; }
+.fab { position: fixed; bottom: 76px; right: 16px; width: 44px; height: 44px; border-radius: 22px; background: #111; color: #fff; border: none; font-size: 22px; cursor: pointer; }
+.sheet { position: fixed; inset: 0; background: rgba(0,0,0,0.3); display: flex; align-items: flex-end; z-index: 100; }
+.sheet .card { width: 100%; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.btn { background: #111; color: #fff; border: none; border-radius: 10px; padding: 10px; cursor: pointer; }
+.bars { display: flex; gap: 6px; align-items: flex-end; margin-top: 8px; height: 60px; }
+.bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar { width: 20px; background: #111; border-radius: 4px; min-height: 4px; }
+.bar-wrap span { font-size: 10px; color: #6f7485; }
+.app-shell { min-height: 100vh; position: relative; }
