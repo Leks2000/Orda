@@ -15,7 +15,6 @@ export default function Chat() {
   const projects = useUserStore((s) => s.projects)
   const tasksByProject = useUserStore((s) => s.tasksByProject)
   const pushMessage = useUserStore((s) => s.pushMessage)
-  const askMentor = useUserStore((s) => s.askMentor)
   const addTaskFromChat = useUserStore((s) => s.addTaskFromChat)
   const setTaskStatus = useUserStore((s) => s.setTaskStatus)
   const moveTask = useUserStore((s) => s.moveTask)
@@ -26,7 +25,7 @@ export default function Chat() {
   const openTasksCount = chatTasks.filter((task) => task.status !== 'done').length
   const doneTasksCount = chatTasks.filter((task) => task.status === 'done').length
 
-  const send = async (override) => {
+  const send = (override) => {
     const text = (override || message).trim()
     if (!text) return
     pushMessage({ id: `u-${Date.now()}`, role: 'user', content: text })
