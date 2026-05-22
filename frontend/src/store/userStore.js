@@ -1,6 +1,11 @@
 import { create } from 'zustand'
 import api from '../api/client'
 
+const isTaskCreationRequest = (text = '') => {
+  const input = text.toLowerCase()
+  return input.includes('задач') || input.includes('добав') || input.includes('сделай') || input.includes('todo')
+}
+
 export const useUserStore = create((set, get) => ({
   userId: null,
   firstName: 'друг',
@@ -9,6 +14,7 @@ export const useUserStore = create((set, get) => ({
   chatMessages: [],
   analytics: null,
   notifications: { mode: 'global', interval: 3, byProject: {} },
+  reminderSettings: { mode: 'global', globalHours: 3, perTaskMinutes: 90 },
   loading: { projects: false, chat: false, analytics: false },
   toast: null,
 
@@ -20,64 +26,64 @@ export const useUserStore = create((set, get) => ({
     if (!u?.id) return
     set({ userId: String(u.id), firstName: u.first_name || 'друг' })
   },
+
   showToast: (text) => {
     set({ toast: text })
     setTimeout(() => set({ toast: null }), 2200)
   },
 
-  loadProjects: async () => {
-    const { userId } = get()
-    if (!userId) return
-    set((s) => ({ loading: { ...s.loading, projects: true } }))
-    try {
-      const [pRes, tRes] = await Promise.all([
-        api.get('/api/projects', { params: { user_id: userId } }),
-        api.get('/api/tasks', { params: { user_id: userId } }),
-      ])
-      const projects = pRes.data || []
-      const grouped = {}
-      for (const t of tRes.data || []) {
-        grouped[t.project_id] = [...(grouped[t.project_id] || []), t]
-      }
-      set({ projects, tasksByProject: grouped })
-    } catch {
-      set({ projects: [], tasksByProject: {} })
-    } finally { set((s) => ({ loading: { ...s.loading, projects: false } })) }
-  },
-  loadChat: async () => {
-    const { userId } = get()
-    if (!userId) return
-    set((s) => ({ loading: { ...s.loading, chat: true } }))
-    try {
-      const res = await api.get('/api/chat/history', { params: { user_id: userId } })
-      set({ chatMessages: res.data || [] })
-    } catch { set({ chatMessages: [] }) } finally { set((s) => ({ loading: { ...s.loading, chat: false } })) }
-  },
-  sendChat: async (text) => {
-    const { userId } = get(); if (!userId || !text.trim()) return
-    const local = { id: `u-${Date.now()}`, role: 'user', content: text, created_at: new Date().toISOString() }
-    set((s) => ({ chatMessages: [...s.chatMessages, local] }))
-    try {
-      const res = await api.post('/api/chat/message', { user_id: userId, message: text })
-      const assistant = { id: `a-${Date.now()}`, role: 'assistant', content: res.data?.reply || 'нет данных', created_at: new Date().toISOString() }
-      set((s) => ({ chatMessages: [...s.chatMessages, assistant] }))
-      if ((assistant.content || '').toLowerCase().includes('создал') || text.toLowerCase().includes('создай задачу')) get().showToast('Задача создана')
-    } catch { get().showToast('нет данных') }
-  },
-  loadAnalytics: async () => {
-    const { userId } = get(); if (!userId) return
-    set((s) => ({ loading: { ...s.loading, analytics: true } }))
-    try {
-      const res = await api.get('/api/analytics', { params: { user_id: userId } })
-      set({ analytics: res.data })
-    } catch { set({ analytics: null }) } finally { set((s) => ({ loading: { ...s.loading, analytics: false } })) }
-  },
-  saveNotifications: async () => {
-    const { userId, notifications } = get(); if (!userId) return
-    try {
-      await api.post('/api/settings/notifications', { user_id: userId, mode: notifications.mode, interval: notifications.interval, by_project: notifications.byProject })
-      get().showToast('Сохранено')
-    } catch { get().showToast('нет данных') }
-  },
-  setNotification: (patch) => set((s) => ({ notifications: { ...s.notifications, ...patch } })),
+  pushMessage: (message) => set((state) => ({
+    chatMessages: [...state.chatMessages, message],
+  })),
+
+  toggleTaskDone: (projectId, taskId) => set((state) => ({
+    tasksByProject: {
+      ...state.tasksByProject,
+      [projectId]: (state.tasksByProject[projectId] || []).map((task) =>
+        task.id === taskId
+          ? { ...task, status: task.status === 'done' ? 'in_progress' : 'done' }
+          : task
+      ),
+    },
+  })),
+
+  setTaskStatus: (projectId, taskId, status) => set((state) => ({
+    tasksByProject: {
+      ...state.tasksByProject,
+      [projectId]: (state.tasksByProject[projectId] || []).map((task) =>
+        task.id === taskId ? { ...task, status } : task
+      ),
+    },
+  })),
+
+  moveTask: (projectId, taskId, direction) => set((state) => {
+    const list = [...(state.tasksByProject[projectId] || [])]
+    const index = list.findIndex((task) => task.id === taskId)
+    if (index < 0) return state
+    const nextIndex = direction === 'up' ? index - 1 : index + 1
+    if (nextIndex < 0 || nextIndex >= list.length) return state
+    const [task] = list.splice(index, 1)
+    list.splice(nextIndex, 0, task)
+    return { tasksByProject: { ...state.tasksByProject, [projectId]: list } }
+  }),
+
+  addTaskFromChat: (projectId, text) => set((state) => {
+    if (!isTaskCreationRequest(text)) return state
+    const title = text.replace(/(добавь|добавить|задачу|задача|сделай|создай)/gi, '').trim() || 'Новая задача из чата'
+    const task = { id: `t-${Date.now()}`, title, status: 'now', priority: 'medium', type: 'из чата' }
+    return {
+      tasksByProject: {
+        ...state.tasksByProject,
+        [projectId]: [task, ...(state.tasksByProject[projectId] || [])],
+      },
+      chatMessages: [
+        ...state.chatMessages,
+        { id: `a-${Date.now()}`, role: 'assistant', content: `Создал задачу: «${title}». Закинуть ещё?` },
+      ],
+    }
+  }),
+
+  updateReminderSettings: (patch) => set((state) => ({
+    reminderSettings: { ...state.reminderSettings, ...patch },
+  })),
 }))
