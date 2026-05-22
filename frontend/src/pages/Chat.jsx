@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useUserStore } from '../store/userStore'
+import {useState, useMemo } from 'react'
 
 const QUICK_ACTIONS = ['что делать прямо сейчас?', 'разбей на шаги', 'что блокирует прогресс?', 'с чего начать?']
 const buttonStyle = { whiteSpace: 'nowrap', background: '#fff', color: '#111', border: '1px solid #111', borderRadius: 20, fontSize: 11, padding: '7px 12px', cursor: 'pointer' }
@@ -13,30 +14,53 @@ export default function Chat() {
     const text = (override || message).trim()
     if (!text) return
     pushMessage({ id: `u-${Date.now()}`, role: 'user', content: text })
+    addTaskFromChat(activeProjectId, text)
     setMessage('')
   }
 
   return (
-    <div style={{ padding: 14, paddingBottom: 84, background: '#fff', minHeight: '100vh' }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-        <div style={{ color: '#888888', fontSize: 11 }}>знает контекст</div>
+    <div className='page-shell'>
+      <div className='header-row'>
+        <div className='title'>Наставник</div>
+        <div className='subtle'>{openTasksCount} задач в фокусе</div>
       </div>
 
-      <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className='coach-banner'>{coachComment(doneTasksCount, openTasksCount)}</div>
+
+      <div className='chat-list'>
+        {history.length === 0 && <div className='empty-chat'>Чат пуст. Напиши сообщение, и я помогу разложить всё по задачам.</div>}
         {history.map((m) => (
-          <div key={m.id} style={{ maxWidth: '82%', alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', background: m.role === 'user' ? '#fff' : '#F5F5F5', color: '#111111', borderRadius: 14, padding: '12px 14px', fontSize: 14, border: '1px solid #111' }}>
+          <div key={m.id} className={`bubble ${m.role === 'user' ? 'user' : 'assistant'}`}>
             {m.content}
           </div>
         ))}
       </div>
 
-      <div style={{ marginTop: 12, display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
-        {QUICK_ACTIONS.map((q) => <button key={q} onClick={() => send(q)} style={buttonStyle}>{q}</button>)}
+      <div className='card'>
+        <div className='card-title'>Задачи в чате</div>
+        {chatTasks.map((task) => (
+          <div key={task.id} className='chat-task-row'>
+            <button
+              onClick={() => setTaskStatus(activeProjectId, task.id, task.status === 'done' ? 'in_progress' : 'done')}
+              className='task-toggle-btn'
+            >
+              {task.status === 'done' ? '✅ ' : '⬜ '}{task.title}
+            </button>
+            <button onClick={() => moveTask(activeProjectId, task.id, 'up')} className='icon-btn'>↑</button>
+            <button onClick={() => moveTask(activeProjectId, task.id, 'down')} className='icon-btn'>↓</button>
+          </div>
+        ))}
       </div>
 
-      <div style={{ marginTop: 10, display: 'flex', gap: 8 }}>
-        <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder='спросить наставника...' style={{ width: '100%', border: '1px solid #111111', borderRadius: 24, padding: '10px 14px', fontSize: 14, background: '#fff', color: '#111' }} />
-        <button onClick={() => send()} style={{ width: 36, height: 36, borderRadius: 18, border: '1px solid #111', background: '#fff', color: '#111', fontWeight: 700, cursor: 'pointer' }}>↑</button>
+      <div className='quick-row'>
+        {QUICK_ACTIONS.map((q) => (
+          <button key={q} onClick={() => send(q)} className='quick-btn'>{q}</button>
+        ))}
+      </div>
+
+      <div className='input-row'>
+        <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder='например: создай задачу написать ТЗ' className='chat-input' />
+        <button onClick={() => send()} className='send-btn'>↑</button>
       </div>
     </div>
   )
