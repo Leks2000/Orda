@@ -1,28 +1,14 @@
+import { useState } from 'react'
 import { useUserStore } from '../store/userStore'
 import {useState, useMemo } from 'react'
 
-const QUICK_ACTIONS = ['что делать прямо сейчас?', 'разбей на шаги', 'создай задачу: позвонить клиенту', 'что блокирует прогресс?']
-
-const coachComment = (done, open) => {
-  if (done > open) return '🔥 Всё заебись, темп отличный — продолжаем ебашить.'
-  if (open > done * 2) return '⚡ Поднажми: много открытых задач, бери по одной и закрывай.'
-  return '💪 Нормальный ритм. Держи фокус и закрой ещё 1 задачу сегодня.'
-}
+const QUICK_ACTIONS = ['что делать прямо сейчас?', 'разбей на шаги', 'что блокирует прогресс?', 'с чего начать?']
+const buttonStyle = { whiteSpace: 'nowrap', background: '#fff', color: '#111', border: '1px solid #111', borderRadius: 20, fontSize: 11, padding: '7px 12px', cursor: 'pointer' }
 
 export default function Chat() {
   const history = useUserStore((s) => s.chatMessages)
-  const tasksByProject = useUserStore((s) => s.tasksByProject)
-  const projects = useUserStore((s) => s.projects)
   const pushMessage = useUserStore((s) => s.pushMessage)
-  const setTaskStatus = useUserStore((s) => s.setTaskStatus)
-  const moveTask = useUserStore((s) => s.moveTask)
-  const addTaskFromChat = useUserStore((s) => s.addTaskFromChat)
   const [message, setMessage] = useState('')
-
-  const activeProjectId = projects[0]?.id
-  const chatTasks = tasksByProject[activeProjectId] || []
-  const openTasksCount = useMemo(() => chatTasks.filter((task) => task.status !== 'done').length, [chatTasks])
-  const doneTasksCount = chatTasks.length - openTasksCount
 
   const send = (override) => {
     const text = (override || message).trim()
