@@ -77,7 +77,5 @@ export default function Chat() {
         <button onClick={() => send()} className='send-btn'>↑</button>
       </div>
     </div>
-    <div className='quick-row'>{quick.map((q) => <button key={q} className='quick-btn' onClick={() => sendChat(q)}>{q}</button>)}</div>
-    <div className='input-row'><input className='chat-input' placeholder='спросить наставника...' value={text} onChange={(e) => setText(e.target.value)} /><button className='send-btn' onClick={() => { sendChat(text); setText('') }}>↑</button></div>
-  </div>
+  )
 }
