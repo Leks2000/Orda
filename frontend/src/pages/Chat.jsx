@@ -27,6 +27,7 @@ export default function Chat() {
     return tasksByProject[activeProjectId] || []
   }, [activeProjectId, tasksByProject])
 
+  const chatTasks = useMemo(() => (activeProjectId ? tasksByProject[activeProjectId] || [] : []), [activeProjectId, tasksByProject])
   const openTasksCount = chatTasks.filter((task) => task.status !== 'done').length
   const doneTasksCount = chatTasks.filter((task) => task.status === 'done').length
 
@@ -51,6 +52,15 @@ export default function Chat() {
           content: 'LLM сейчас недоступна. Проверь GROQ_API_KEY и VITE_API_URL.',
         })
       })
+    if (activeProjectId) addTaskFromChat(activeProjectId, text)
+    setMessage('')
+
+    try {
+      const reply = await askMentor(text)
+      if (reply) pushMessage({ id: `a-${Date.now()}`, role: 'assistant', content: reply })
+    } catch (_) {
+      pushMessage({ id: `a-${Date.now()}`, role: 'assistant', content: 'LLM сейчас недоступна. Проверь GROQ_API_KEY и VITE_API_URL.' })
+    }
   }
 
   return (
@@ -94,6 +104,7 @@ export default function Chat() {
           <button key={q} onClick={() => send(q)} className='quick-btn btn-outline'>
             {q}
           </button>
+          <button key={q} onClick={() => send(q)} className='quick-btn btn-outline'>{q}</button>
         ))}
       </div>
 
@@ -104,6 +115,7 @@ export default function Chat() {
           placeholder='например: создай задачу написать ТЗ'
           className='chat-input'
         />
+        <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder='например: создай задачу написать ТЗ' className='chat-input' />
         <button onClick={() => send()} className='send-btn btn-outline'>↑</button>
       </div>
     </div>
