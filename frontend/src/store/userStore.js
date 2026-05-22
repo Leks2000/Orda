@@ -36,6 +36,36 @@ export const useUserStore = create((set, get) => ({
     chatMessages: [...state.chatMessages, message],
   })),
 
+  addProjectLocal: (name) => set((state) => {
+    const title = (name || '').trim()
+    if (!title) return state
+    const id = `p-${Date.now()}`
+    return {
+      projects: [{ id, name: title }, ...state.projects],
+      tasksByProject: { ...state.tasksByProject, [id]: [] },
+    }
+  }),
+
+  renameProjectLocal: (projectId, name) => set((state) => ({
+    projects: state.projects.map((p) => (p.id === projectId ? { ...p, name: name.trim() || p.name } : p)),
+  })),
+
+  deleteProjectLocal: (projectId) => set((state) => {
+    const nextTasks = { ...state.tasksByProject }
+    delete nextTasks[projectId]
+    return {
+      projects: state.projects.filter((p) => p.id !== projectId),
+      tasksByProject: nextTasks,
+    }
+  }),
+
+  askMentor: async (message) => {
+    const { userId } = get()
+    if (!userId) throw new Error('missing user id')
+    const resp = await api.post('/api/chat/message', { user_id: userId, message })
+    return resp?.data?.reply || ''
+  },
+
   toggleTaskDone: (projectId, taskId) => set((state) => ({
     tasksByProject: {
       ...state.tasksByProject,
@@ -76,10 +106,6 @@ export const useUserStore = create((set, get) => ({
         ...state.tasksByProject,
         [projectId]: [task, ...(state.tasksByProject[projectId] || [])],
       },
-      chatMessages: [
-        ...state.chatMessages,
-        { id: `a-${Date.now()}`, role: 'assistant', content: `Создал задачу: «${title}». Закинуть ещё?` },
-      ],
     }
   }),
 
