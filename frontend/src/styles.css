@@ -61,3 +61,32 @@ button, input { font-family: inherit; }
 .bar { width: 20px; background: #111; border-radius: 4px; min-height: 4px; }
 .bar-wrap span { font-size: 10px; color: #6f7485; }
 .app-shell { min-height: 100vh; position: relative; }
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid #e6e8f1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  z-index: 50;
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #6f7485;
+}
+
+.tab.active {
+  color: #111111;
+  font-weight: 700;
+}
