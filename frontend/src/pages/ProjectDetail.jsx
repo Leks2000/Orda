@@ -15,7 +15,7 @@ export default function ProjectDetail() {
   const project = projects.find((p) => p.id === id)
   const tasks = tasksByProject[id] || []
 
-  const grouped = useMemo(() => SECTION_META.map((section) => ({ ...section, items: tasks.filter((task) => task.status === section.key) })), [tasks])
+  const grouped = useMemo(() => sections.map((section) => ({ ...section, items: tasks.filter((task) => task.status === section.key) })), [tasks])
   const done = tasks.filter((t) => t.status === 'done').length
   const open = tasks.length - done
 

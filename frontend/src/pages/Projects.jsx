@@ -6,9 +6,9 @@ import { useUserStore } from '../store/userStore'
 export default function Projects() {
   const [newProject, setNewProject] = useState('')
   const [open, setOpen] = useState(false)
-  const { initTelegramUser, loadProjects, projects, tasksByProject, firstName } = useUserStore()
-
-  useEffect(() => { initTelegramUser(); loadProjects() }, [initTelegramUser, loadProjects])
+  const { initTelegramUser, projects, tasksByProject, firstName } = useUserStore()
+  useEffect(() => { initTelegramUser() }, [initTelegramUser])
+  
 
   const openTasks = useMemo(() => Object.values(tasksByProject).flat().filter((t) => t.status !== 'done').length, [tasksByProject])
 
