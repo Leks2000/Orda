@@ -4,8 +4,8 @@ import { useUserStore } from '../store/userStore'
 const days = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс']
 
 export default function Analytics() {
-  const { initTelegramUser, loadAnalytics, analytics } = useUserStore()
-  useEffect(() => { initTelegramUser(); loadAnalytics() }, [initTelegramUser, loadAnalytics])
+  const { initTelegramUser, analytics } = useUserStore()
+  useEffect(() => { initTelegramUser() }, [initTelegramUser])
   const bars = analytics?.week_activity || [0, 0, 0, 0, 0, 0, 0]
   return <div className='page-shell'>
     <div className='row'><div className='title'>Статистика</div><div className='subtle'>май 2026</div></div>

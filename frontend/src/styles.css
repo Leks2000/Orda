@@ -45,3 +45,19 @@ button, input { font-family: inherit; }
 .check-btn.done { background: #111; }
 .type-badge { margin-top: 6px; display: inline-block; border: 1px solid #e0e3ef; border-radius: 20px; font-size: 11px; color: #6f7485; padding: 2px 8px; }
 .strike { text-decoration: line-through; }
+.brand { font-size: 13px; color: #6f7485; font-weight: 600; margin-bottom: 4px; }
+.hero { font-size: 28px; font-weight: 800; margin-bottom: 2px; }
+.empty { color: #6f7485; font-size: 14px; margin: 24px 0; }
+.row { display: flex; justify-content: space-between; align-items: center; }
+.project-card { display: block; margin-bottom: 10px; }
+.progress { height: 3px; background: #e0e3ef; border-radius: 2px; margin-top: 8px; }
+.progress div { height: 3px; background: #111; border-radius: 2px; }
+.fab { position: fixed; bottom: 76px; right: 16px; width: 44px; height: 44px; border-radius: 22px; background: #111; color: #fff; border: none; font-size: 22px; cursor: pointer; }
+.sheet { position: fixed; inset: 0; background: rgba(0,0,0,0.3); display: flex; align-items: flex-end; z-index: 100; }
+.sheet .card { width: 100%; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.btn { background: #111; color: #fff; border: none; border-radius: 10px; padding: 10px; cursor: pointer; }
+.bars { display: flex; gap: 6px; align-items: flex-end; margin-top: 8px; height: 60px; }
+.bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar { width: 20px; background: #111; border-radius: 4px; min-height: 4px; }
+.bar-wrap span { font-size: 10px; color: #6f7485; }
+.app-shell { min-height: 100vh; position: relative; }
