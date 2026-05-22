@@ -66,10 +66,28 @@ async def _fallback_reply(db: AsyncSession, user_id: str, user_message: str) -> 
     return f'Сейчас делай: {top.title} ({project_name}). Причина: это ближайшая важная задача и она даст максимальный сдвиг сегодня.'
 
 
+def _resolve_llm_config() -> tuple[str, str, str]:
+    openrouter_key = os.getenv('OPENROUTER_API_KEY', '').strip()
+    if openrouter_key:
+        return (
+            openrouter_key,
+            os.getenv('OPENROUTER_CHAT_MODEL', 'anthropic/claude-sonnet-4'),
+            os.getenv('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'),
+        )
+
+    groq_key = os.getenv('GROQ_API_KEY', '').strip()
+    if groq_key:
+        return (
+            groq_key,
+            os.getenv('GROQ_CHAT_MODEL', 'llama-3.3-70b-versatile'),
+            os.getenv('GROQ_BASE_URL', 'https://api.groq.com/openai/v1'),
+        )
+
+    return ('', '', '')
+
+
 async def ask_mentor(db: AsyncSession, user_id: str, user_message: str) -> str:
-    api_key = os.getenv('OPENROUTER_API_KEY', '')
-    model = os.getenv('OPENROUTER_CHAT_MODEL', 'anthropic/claude-sonnet-4')
-    base_url = os.getenv('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1')
+    api_key, model, base_url = _resolve_llm_config()
 
     user = await db.get(User, user_id)
     if not user:

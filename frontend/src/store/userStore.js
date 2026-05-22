@@ -1,62 +1,89 @@
 import { create } from 'zustand'
+import api from '../api/client'
 
-const initialProjects = [
-  { id: 'p1', name: 'У.П.Р.А.В.А.', total: 5, done: 1 },
-  { id: 'p2', name: 'Лося', total: 3, done: 0 },
-  { id: 'p3', name: 'Vincere', total: 4, done: 2 },
-  { id: 'p4', name: 'Keira', total: 2, done: 0 },
-]
-
-const initialTasksByProject = {
-  p1: [
-    { id: 't1', title: 'Объект №17 — финальный монтаж', status: 'now', priority: 'high', type: 'контент', completed: false },
-    { id: 't2', title: 'SEO описание для Shorts', status: 'now', priority: 'medium', type: 'контент', completed: false },
-    { id: 't3', title: 'Скрипт для Object //-8', status: 'in_progress', priority: 'medium', type: 'контент', completed: false },
-    { id: 't4', title: 'Превью A/B тест', status: 'done', priority: 'medium', type: 'контент', completed: true },
-  ],
-  p2: [
-    { id: 't5', title: 'Финализировать лендинг', status: 'in_progress', priority: 'medium', type: 'дизайн', completed: false },
-  ],
+const isTaskCreationRequest = (text = '') => {
+  const input = text.toLowerCase()
+  return input.includes('задач') || input.includes('добав') || input.includes('сделай') || input.includes('todo')
 }
 
-const storedPrefs = JSON.parse(localStorage.getItem('orda_settings') || 'null')
+export const useUserStore = create((set, get) => ({
+  userId: null,
+  firstName: 'друг',
+  projects: [],
+  tasksByProject: {},
+  chatMessages: [],
+  analytics: null,
+  notifications: { mode: 'global', interval: 3, byProject: {} },
+  reminderSettings: { mode: 'global', globalHours: 3, perTaskMinutes: 90 },
+  loading: { projects: false, chat: false, analytics: false },
+  toast: null,
 
-export const useUserStore = create((set) => ({
-  user: { firstName: 'Кирилл' },
-  projects: initialProjects,
-  tasksByProject: initialTasksByProject,
-  settings: storedPrefs || {
-    dailyReminder: true,
-    reminderTime: '08:00',
-    sessionSummary: true,
+  initTelegramUser: () => {
+    const tg = window?.Telegram?.WebApp
+    tg?.ready?.()
+    tg?.expand?.()
+    const u = tg?.initDataUnsafe?.user
+    if (!u?.id) return
+    set({ userId: String(u.id), firstName: u.first_name || 'друг' })
   },
-  chatMessages: [
-    { id: 'm1', role: 'assistant', content: 'Привет. У тебя 12 открытых задач и 4 проекта. После брифа осталось 2 задачи.' },
-    { id: 'm2', role: 'user', content: 'что делать прямо сейчас?' },
-    { id: 'm3', role: 'assistant', content: 'Финальный монтаж: дедлайн сегодня. Начни с блока в 40 минут.' },
-    { id: 'm4', role: 'user', content: 'разбей на шаги' },
-  ],
-  addProject: (name) => set((state) => {
-    const nextProject = { id: `p${Date.now()}`, name, total: 0, done: 0 }
-    return {
-      projects: [nextProject, ...state.projects],
-      tasksByProject: { ...state.tasksByProject, [nextProject.id]: [] },
-    }
-  }),
-  toggleTaskDone: (projectId, taskId) => set((state) => ({
-    tasksByProject: {
-      ...state.tasksByProject,
-      [projectId]: (state.tasksByProject[projectId] || []).map((task) => (
-        task.id === taskId ? { ...task, completed: !task.completed } : task
-      )),
-    },
-  })),
+
+  showToast: (text) => {
+    set({ toast: text })
+    setTimeout(() => set({ toast: null }), 2200)
+  },
+
   pushMessage: (message) => set((state) => ({
     chatMessages: [...state.chatMessages, message],
   })),
-  updateSettings: (patch) => set((state) => {
-    const next = { ...state.settings, ...patch }
-    localStorage.setItem('orda_settings', JSON.stringify(next))
-    return { settings: next }
+
+  toggleTaskDone: (projectId, taskId) => set((state) => ({
+    tasksByProject: {
+      ...state.tasksByProject,
+      [projectId]: (state.tasksByProject[projectId] || []).map((task) =>
+        task.id === taskId
+          ? { ...task, status: task.status === 'done' ? 'in_progress' : 'done' }
+          : task
+      ),
+    },
+  })),
+
+  setTaskStatus: (projectId, taskId, status) => set((state) => ({
+    tasksByProject: {
+      ...state.tasksByProject,
+      [projectId]: (state.tasksByProject[projectId] || []).map((task) =>
+        task.id === taskId ? { ...task, status } : task
+      ),
+    },
+  })),
+
+  moveTask: (projectId, taskId, direction) => set((state) => {
+    const list = [...(state.tasksByProject[projectId] || [])]
+    const index = list.findIndex((task) => task.id === taskId)
+    if (index < 0) return state
+    const nextIndex = direction === 'up' ? index - 1 : index + 1
+    if (nextIndex < 0 || nextIndex >= list.length) return state
+    const [task] = list.splice(index, 1)
+    list.splice(nextIndex, 0, task)
+    return { tasksByProject: { ...state.tasksByProject, [projectId]: list } }
   }),
+
+  addTaskFromChat: (projectId, text) => set((state) => {
+    if (!isTaskCreationRequest(text)) return state
+    const title = text.replace(/(добавь|добавить|задачу|задача|сделай|создай)/gi, '').trim() || 'Новая задача из чата'
+    const task = { id: `t-${Date.now()}`, title, status: 'now', priority: 'medium', type: 'из чата' }
+    return {
+      tasksByProject: {
+        ...state.tasksByProject,
+        [projectId]: [task, ...(state.tasksByProject[projectId] || [])],
+      },
+      chatMessages: [
+        ...state.chatMessages,
+        { id: `a-${Date.now()}`, role: 'assistant', content: `Создал задачу: «${title}». Закинуть ещё?` },
+      ],
+    }
+  }),
+
+  updateReminderSettings: (patch) => set((state) => ({
+    reminderSettings: { ...state.reminderSettings, ...patch },
+  })),
 }))
