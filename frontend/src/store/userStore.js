@@ -1,23 +1,29 @@
 import { create } from 'zustand'
+import api from '../api/client'
 
-const projects = [
-  { id: 'p1', name: 'У.П.Р.А.В.А.', total: 5, done: 1 },
-  { id: 'p2', name: 'Лося', total: 3, done: 0 },
-  { id: 'p3', name: 'Vincere', total: 4, done: 2 },
-  { id: 'p4', name: 'Keira', total: 2, done: 0 },
-]
+export const useUserStore = create((set, get) => ({
+  userId: null,
+  firstName: 'друг',
+  projects: [],
+  tasksByProject: {},
+  chatMessages: [],
+  analytics: null,
+  notifications: { mode: 'global', interval: 3, byProject: {} },
+  loading: { projects: false, chat: false, analytics: false },
+  toast: null,
 
-const tasksByProject = {
-  p1: [
-    { id: 't1', title: 'Объект №17 — финальный монтаж', status: 'now', priority: 'high', type: 'контент' },
-    { id: 't2', title: 'SEO описание для Shorts', status: 'now', priority: 'medium', type: 'контент' },
-    { id: 't3', title: 'Скрипт для Object //-8', status: 'in_progress', priority: 'medium', type: 'контент' },
-    { id: 't4', title: 'Превью A/B тест', status: 'done', priority: 'medium', type: 'контент' },
-  ],
-  p2: [
-    { id: 't5', title: 'Финализировать лендинг', status: 'in_progress', priority: 'medium', type: 'дизайн' },
-  ],
-}
+  initTelegramUser: () => {
+    const tg = window?.Telegram?.WebApp
+    tg?.ready?.()
+    tg?.expand?.()
+    const u = tg?.initDataUnsafe?.user
+    if (!u?.id) return
+    set({ userId: String(u.id), firstName: u.first_name || 'друг' })
+  },
+  showToast: (text) => {
+    set({ toast: text })
+    setTimeout(() => set({ toast: null }), 2200)
+  },
 
 const defaultReminders = {
   mode: 'global',

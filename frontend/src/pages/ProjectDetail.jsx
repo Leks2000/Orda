@@ -1,12 +1,8 @@
 import { useMemo } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useUserStore } from '../store/userStore'
 
-const SECTION_META = [
-  { key: 'now', title: 'СЕЙЧАС', badge: '↑ высокий' },
-  { key: 'in_progress', title: 'В РАБОТЕ', badge: '→ средний' },
-  { key: 'done', title: 'ВЫПОЛНЕНО' },
-]
+const sections = [{ key: 'now', title: 'СЕЙЧАС', badge: '↑ высокий', tag: 'tag-high' }, { key: 'in_progress', title: 'В РАБОТЕ', badge: '→ средний', tag: 'tag-mid' }, { key: 'done', title: 'ВЫПОЛНЕНО', badge: '', tag: 'tag-mid' }]
 
 export default function ProjectDetail() {
   const { id } = useParams()
