@@ -31,6 +31,13 @@ export default function Chat() {
     pushMessage({ id: `u-${Date.now()}`, role: 'user', content: text })
     if (activeProjectId) addTaskFromChat(activeProjectId, text)
     setMessage('')
+
+    try {
+      const reply = await askMentor(text)
+      if (reply) pushMessage({ id: `a-${Date.now()}`, role: 'assistant', content: reply })
+    } catch (_) {
+      pushMessage({ id: `a-${Date.now()}`, role: 'assistant', content: 'LLM сейчас недоступна. Проверь GROQ_API_KEY и VITE_API_URL.' })
+    }
   }
 
   return (
@@ -70,13 +77,13 @@ export default function Chat() {
 
       <div className='quick-row'>
         {QUICK_ACTIONS.map((q) => (
-          <button key={q} onClick={() => send(q)} className='quick-btn'>{q}</button>
+          <button key={q} onClick={() => send(q)} className='quick-btn btn-outline'>{q}</button>
         ))}
       </div>
 
       <div className='input-row'>
         <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder='например: создай задачу написать ТЗ' className='chat-input' />
-        <button onClick={() => send()} className='send-btn'>↑</button>
+        <button onClick={() => send()} className='send-btn btn-outline'>↑</button>
       </div>
     </div>
   )
