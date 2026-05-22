@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import api from '../api/client'
 
 const isTaskCreationRequest = (text = '') => {
   const input = text.toLowerCase()
